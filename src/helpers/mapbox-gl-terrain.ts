@@ -35,6 +35,8 @@ export interface MapboxGlTerrainSignature {
  * @argument {MapboxMap} map - The MapboxMap instance where terrain is added.
  * @argument {string} [sourceId] - Optional identifier for the terrain source. Defaults to a unique identifier.
  */
+const MAPBOX_TERRAIN_DEM_URL = 'mapbox://mapbox.mapbox-terrain-dem-v1';
+
 export default class MapboxGlTerrain extends Helper<MapboxGlTerrainSignature> {
   private sourceId: string = guidFor(this);
   private map?: MapboxMap;
@@ -50,12 +52,13 @@ export default class MapboxGlTerrain extends Helper<MapboxGlTerrainSignature> {
     this.sourceId = sourceId ?? this.sourceId;
     this.map = map;
 
-    // Merge with default source specification
+    // Defaults first, so a given `url`, `tiles` or `tileSize` wins (MapLibre has no mapbox://
+    // URLs, so it needs its own DEM source). Before 4.1 the defaults overrode them.
     const sourceSpecification: RasterDEMSourceSpecification = {
+      ...(sourceSpec?.tiles ? {} : { url: MAPBOX_TERRAIN_DEM_URL }),
+      tileSize: 512,
       ...sourceSpec,
       type: 'raster-dem',
-      url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
-      tileSize: 512,
     };
 
     const terrainSpecification: TerrainSpecification = {

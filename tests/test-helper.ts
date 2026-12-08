@@ -30,7 +30,9 @@ class TestApp extends EmberApp {
 Router.map(function () {});
 
 export function start() {
-  if (!ACCESS_TOKEN) {
+  // CI sets VITE_REQUIRE_MAPBOX_TOKEN where the secret exists, so a missing token fails there
+  // instead of silently skipping the mapbox-gl half of the suite.
+  if (!ACCESS_TOKEN && import.meta.env.VITE_REQUIRE_MAPBOX_TOKEN === 'true') {
     throw new Error(
       'VITE_MAPBOX_ACCESS_TOKEN is not set. Export it or add it to .env.development.local (see CONTRIBUTING.md).',
     );

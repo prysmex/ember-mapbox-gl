@@ -18,3 +18,7 @@ node_modules/
 
 # potentially containing secrets
 *.local
+
+# VitePress
+docs/.vitepress/cache/
+docs/.vitepress/dist/

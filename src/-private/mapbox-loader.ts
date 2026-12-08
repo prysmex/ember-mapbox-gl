@@ -5,6 +5,25 @@ import type mapboxgl from 'mapbox-gl';
 import type { ErrorEvent, Map as MapboxMap, MapOptions } from 'mapbox-gl';
 
 export type MapboxGL = typeof mapboxgl;
+
+/**
+ * A map library module: `mapbox-gl` or `maplibre-gl` (their default export or the module itself).
+ * Typed loosely on purpose: maplibre-gl's types are not mapbox-gl's. Inside the addon it is used
+ * through the members both libraries share (`Map`, `Marker`, `Popup`).
+ */
+export type MapLibModule = object;
+
+/** Loads the map library, e.g. `() => import('maplibre-gl')`. */
+export type MapLibLoader = () => Promise<MapLibModule>;
+
+/** `import('x')` gives a namespace whose `default` is the library (UMD builds); accept both. */
+function libraryOf(mod: MapLibModule): MapboxGL {
+  const lib =
+    'default' in mod && mod.default && typeof mod.default === 'object'
+      ? mod.default
+      : mod;
+  return lib as MapboxGL;
+}
 export class MapboxLoaderCancelledError extends Error {}
 export class MapboxSupportError extends Error {
   isMapboxSupportError = true;
@@ -31,15 +50,17 @@ export default class MapboxLoader {
   constructor(
     accessToken: string,
     options: MapOptions,
-    onMapLoaded?: (map: MapboxMap) => void,
+    onMapLoaded: ((map: MapboxMap) => void) | undefined,
+    loadLib: MapLibLoader,
   ) {
-    void this.load(accessToken, options, onMapLoaded);
+    void this.load(accessToken, options, onMapLoaded, loadLib);
   }
 
   async load(
     accessToken: string,
     options: MapOptions,
-    onMapLoaded?: (map: MapboxMap) => void,
+    onMapLoaded: ((map: MapboxMap) => void) | undefined,
+    loadLib: MapLibLoader,
   ): Promise<void> {
     if (this.isLoaded || this._isLoading || this._isCancelled) {
       return;
@@ -48,7 +69,7 @@ export default class MapboxLoader {
     this._isLoading = true;
 
     try {
-      const { default: MapboxModule } = await import('mapbox-gl');
+      const MapboxModule = libraryOf(await loadLib());
       await this._onModule(MapboxModule, accessToken, options);
       this._onMapLoaded(onMapLoaded);
       this._onComplete();
@@ -91,9 +112,17 @@ export default class MapboxLoader {
     }
 
     this.MapboxGl = MapboxModule;
-    this.MapboxGl.accessToken = accessToken;
 
-    if (!MapboxModule.supported()) {
+    // maplibre-gl has no access token
+    if ('accessToken' in MapboxModule) {
+      this.MapboxGl.accessToken = accessToken;
+    }
+
+    // maplibre-gl 2+ dropped `supported()`
+    if (
+      typeof MapboxModule.supported === 'function' &&
+      !MapboxModule.supported()
+    ) {
       throw new MapboxSupportError(
         'mapbox-gl not supported in current browser',
       );

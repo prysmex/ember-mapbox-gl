@@ -6,6 +6,22 @@ export const ACCESS_TOKEN = (import.meta.env.VITE_MAPBOX_ACCESS_TOKEN ??
 export const MAP_STYLE = 'mapbox://styles/mapbox/streets-v9?optimize=true';
 
 /**
+ * The style the maplibre-gl tests use: inline, a single background layer, so they need no
+ * network and no token. Sources and layers under test are added on top of it.
+ */
+export const LOCAL_STYLE = {
+  version: 8,
+  sources: {},
+  layers: [
+    {
+      id: 'background',
+      type: 'background',
+      paint: { 'background-color': '#f8f4f0' },
+    },
+  ],
+} as const;
+
+/**
  * Stands in for the host app's `config/environment.js`.
  */
 export default {

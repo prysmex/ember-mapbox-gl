@@ -84,6 +84,29 @@ export interface MapboxGlSourceSignature {
   };
 }
 
+/**
+ * How many source components currently render each source id, per map. A source is removed only
+ * when none does: another component may have taken the id over in the same render.
+ */
+const liveSources = new WeakMap<MapboxMap, Map<string, number>>();
+
+function countLive(map: MapboxMap, sourceId: string, delta: number): number {
+  let counts = liveSources.get(map);
+  if (!counts) liveSources.set(map, (counts = new Map<string, number>()));
+  const count = (counts.get(sourceId) ?? 0) + delta;
+  counts.set(sourceId, count);
+  return count;
+}
+
+/** The map's layer ids. maplibre-gl has `getLayersOrder()`; `getStyle()` serialises the style. */
+function layerIds(map: MapboxMap): string[] {
+  const withOrder = map as MapboxMap & { getLayersOrder?: () => string[] };
+  if (typeof withOrder.getLayersOrder === 'function') {
+    return withOrder.getLayersOrder();
+  }
+  return map.getStyle()?.layers?.map((layer) => layer.id) ?? [];
+}
+
 export default class MapboxGlSourceComponent extends Component<MapboxGlSourceSignature> {
   @service declare mapCache: MapCacheService;
   cacheKey: string | undefined;
@@ -97,7 +120,14 @@ export default class MapboxGlSourceComponent extends Component<MapboxGlSourceSig
     super(owner, args);
     this.cacheKey = args.cacheKey;
     this.cache = args.cache ?? false;
+    // The parent map component may clear `@map` before this one is destroyed: keep it.
+    this._map = args.map;
+    this._liveSourceId = this.sourceId;
+    countLive(args.map, this._liveSourceId, 1);
   }
+
+  _map: MapboxMap;
+  _liveSourceId: string;
 
   @use updateSource = resource(() => {
     const source = this.args.map.getSource(this.sourceId);
@@ -134,31 +164,51 @@ export default class MapboxGlSourceComponent extends Component<MapboxGlSourceSig
   willDestroy() {
     super.willDestroy();
 
+    countLive(this._map, this._liveSourceId, -1);
+
     // If the source is not intended for resuing, remove the source
     if (!this.cache) {
       // Get the map instance from the cache
       if (this.cacheKey && this.mapCache.hasMap(this.cacheKey)) {
-        const map = this.mapCache.getMap(this.cacheKey)!;
-        let isBeingUsed = false;
-        map.layers.forEach((layer) => {
-          if (layer.sourceId === this.sourceId) {
-            isBeingUsed = true;
-          }
-        });
-
-        if (!isBeingUsed) {
-          // wait for any layers to be removed before removing the source
-          // eslint-disable-next-line ember/no-runloop
-          scheduleOnce(
-            'afterRender',
-            this.args.map,
-            'removeSource',
-            this.sourceId,
-          );
-        }
+        // Decide after render: layers are removed in their own willDestroy, which may run after
+        // this one. Before 4.1 the check ran here and a source with layers was never removed.
+        // eslint-disable-next-line ember/no-runloop
+        scheduleOnce('afterRender', this.removeSource, this._map);
       }
     }
   }
+
+  removeSource = (map: MapboxMap) => {
+    const sourceId = this.sourceId;
+
+    // Another source component renders this id now (it took it over in the same render).
+    if ((liveSources.get(map)?.get(sourceId) ?? 0) > 0) return;
+
+    const cachedLayers = this.cacheKey
+      ? this.mapCache.getMap(this.cacheKey)?.layers
+      : undefined;
+    const isRendered = [...(cachedLayers?.values() ?? [])].some(
+      (layer) => layer.sourceId === sourceId && layer.currentRenders > 0,
+    );
+
+    if (isRendered) return;
+
+    try {
+      // Never remove a source a layer on the map still uses (mapbox-gl and maplibre-gl both
+      // refuse with an error event), or one that is already gone.
+      const inUse = layerIds(map).some(
+        (layerId) =>
+          (map.getLayer(layerId) as { source?: unknown } | undefined)
+            ?.source === sourceId,
+      );
+
+      if (map.getSource(sourceId) && !inUse) {
+        map.removeSource(sourceId);
+      }
+    } catch {
+      // the map was removed meanwhile: nothing to clean up
+    }
+  };
 
   <template>
     {{this.updateSource}}

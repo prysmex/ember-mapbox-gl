@@ -1,28 +1,35 @@
 import QUnit from 'qunit';
 
-import { ACCESS_TOKEN, MAP_STYLE } from './config.js';
+import { ACCESS_TOKEN } from './config.ts';
 
 const ALLOWED_ERRORS = ['The operation was aborted', 'Failed to fetch'];
 
-export default function setupMap(hooks) {
+/**
+ * Creates a bare map (no component) for the tests of the yielded components and helpers:
+ * `this.map` is the map, `this.MapboxGl` the library module (mapbox-gl or maplibre-gl).
+ */
+export default function setupMap(hooks, lib) {
   hooks.beforeEach(async function () {
-    const MapboxGl = await import('mapbox-gl');
-    this.MapboxGl = MapboxGl.default;
-    this.MapboxGl.accessToken = ACCESS_TOKEN;
+    const module = await lib.load();
+    this.MapboxGl = module.default ?? module;
+
+    if (lib.name === 'mapbox-gl') {
+      this.MapboxGl.accessToken = ACCESS_TOKEN;
+    }
 
     await new Promise((resolve) => {
       this.map = new this.MapboxGl.Map({
         container: document
           .querySelector('#ember-testing')
           .appendChild(document.createElement('div')),
-        style: MAP_STYLE,
+        style: lib.style,
       });
 
       this.map.style.once('data', () => resolve());
 
       const onErr = (ev) => {
         const err = {
-          message: ev.error?.message || 'unknown mapbox error',
+          message: ev.error?.message || 'unknown map error',
           event: ev,
           stack: ev.error?.stack,
         };
@@ -43,7 +50,7 @@ export default function setupMap(hooks) {
     this.map.remove();
     document
       .querySelector('#ember-testing')
-      .querySelectorAll('.mapboxgl-map')
+      .querySelectorAll('.mapboxgl-map, .maplibregl-map')
       .forEach((el) => el.remove());
   });
 }

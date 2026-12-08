@@ -1,0 +1,37 @@
+import 'maplibre-gl/dist/maplibre-gl.css';
+
+import BaseMapComponent from './-private/map-component.gts';
+
+import type { MapLibModule } from './-private/mapbox-loader.ts';
+
+export type {
+  MapboxGlArgs as MaplibreGlArgs,
+  MapboxGlSignature as MaplibreGlSignature,
+  MapboxGlYield as MaplibreGlYield,
+} from './-private/map-component.gts';
+
+function loadMaplibreGl(): Promise<MapLibModule> {
+  return import('maplibre-gl');
+}
+
+/**
+ * `<MapboxGl>` for [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/): same arguments,
+ * same yielded components and helpers, but it loads `maplibre-gl` (lazily) and its stylesheet.
+ * It never imports `mapbox-gl`, so an app can use it without mapbox-gl installed.
+ *
+ * ```gjs
+ * import { MaplibreGl } from '@prysmex-engineering/ember-mapbox-gl/maplibre';
+ *
+ * <MaplibreGl @initOptions={{hash style="https://tiles.openfreemap.org/styles/liberty"}} as |map|>
+ *   …
+ * </MaplibreGl>
+ * ```
+ *
+ * MapLibre needs no access token. The `accessToken` of the `mapbox-gl-config` service is ignored;
+ * its default `map`, `marker`, `popup` and `layers` options apply as they do for `<MapboxGl>`.
+ */
+export default class MaplibreGlComponent extends BaseMapComponent {
+  defaultMapLib = loadMaplibreGl;
+}
+
+export { MaplibreGlComponent as MaplibreGl };

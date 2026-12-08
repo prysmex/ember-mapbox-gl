@@ -1,3 +1,9 @@
+# The root package is the addon. The others are private and never published:
+# `docs` is the VitePress site, `tests/playwright` its smoke check.
+packages:
+  - docs
+  - tests/playwright
+
 allowBuilds:
   esbuild: false
 

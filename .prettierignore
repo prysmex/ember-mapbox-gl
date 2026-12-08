@@ -14,3 +14,7 @@ config/ember-cli-update.json
 *.yml
 *.md
 *.html
+
+# docs site (VitePress); its build and smoke test check it
+/docs/
+/tests/playwright/
