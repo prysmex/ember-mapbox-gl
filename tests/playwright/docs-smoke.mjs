@@ -72,7 +72,13 @@ let current = '';
 page.on('pageerror', (e) => problems.push(`${current}: ${e.message}`));
 page.on('console', (m) => m.type() === 'error' && problems.push(`${current}: console: ${m.text()}`));
 page.on('response', (r) => r.status() >= 400 && problems.push(`${current}: ${r.status()} ${r.url()}`));
-page.on('requestfailed', (r) => problems.push(`${current}: request failed ${r.url()} (${r.failure()?.errorText})`));
+page.on('requestfailed', (r) => {
+  const error = r.failure()?.errorText;
+  // A map cancels the tile requests it no longer needs when the camera moves (and leaving a
+  // page cancels the rest): that is normal, not a failure.
+  if (error === 'net::ERR_ABORTED') return;
+  problems.push(`${current}: request failed ${r.url()} (${error})`);
+});
 
 let demos = 0;
 const pages = await htmlPages(dist);

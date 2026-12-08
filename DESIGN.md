@@ -92,7 +92,7 @@ Changes in behaviour. None changes an argument, a yield or a service; Prysmex's 
 
 1. **New optional `@mapLib`** on the map component, and the new `/maplibre` entry. Without
    `@mapLib`, `<MapboxGl>` loads mapbox-gl exactly as before.
-2. **Peer dependencies.** `mapbox-gl` (^3.24) and `maplibre-gl` (>=4) are both optional peers. An
+2. **Peer dependencies.** `mapbox-gl` (^3.24) and `maplibre-gl` (>=4 <6) are both optional peers. An
    app that uses `<MapboxGl>` must still install mapbox-gl, as today; pnpm no longer warns when it
    is missing.
 3. **CSS moved** from the shared implementation into each entry: `<MapboxGl>` imports mapbox-gl's
@@ -113,7 +113,11 @@ Changes in behaviour. None changes an argument, a yield or a service; Prysmex's 
    keeps it). Cached maps (`@cacheKey`) still keep their sources. Risk: code that relied on the
    leaked source still being on the map after its component left. That code would now need the
    source to stay rendered.
-7. **`sideEffects`** in package.json: `**/*.css`, plus the test and demo app (needed for the test
+7. **`@onClose` no longer fires when a new `@lngLat` reopens a closed popup** (mapbox-gl only).
+   Reopening called `popup.remove()` on the closed popup, and mapbox-gl fires `close` on every
+   `remove()`; maplibre-gl doesn't. Found when the mapbox-gl half of the suite first ran in CI.
+   Prysmex passes no `@onClose`, so it sees no difference.
+8. **`sideEffects`** in package.json: `**/*.css`, plus the test and demo app (needed for the test
    build). Bundlers may drop unused modules of the addon.
 
 ## Tests
@@ -163,6 +167,32 @@ missing title or description, an empty dist, or a demo whose map never reaches `
 | M3 | Smoke check, screenshots, CI (lint, types, publint, try matrix, docs), Pages deploy, publish workflow, RELEASE.md | done; needs the maintainer's one-time setup |
 | M4 | Release 4.1.0 (minor: new entry and argument) after checking Prysmex | maintainer |
 | M5 | Proposals below, as a major | to decide |
+
+## MapLibre 6
+
+Not supported yet; the peer range stops at 5. maplibre-gl 6 loads its worker from a separate file
+(`dist/maplibre-gl-worker.mjs`), located at run time next to the main module. A bundled app moves the
+main module, so the worker 404s ("Worker failed to load") and no map loads. Verified on 6.21 in
+this suite: 26 of 29 maplibre tests fail that way. With the worker's URL set before the first map
+(`setWorkerUrl`), all of them pass but four, which failed on maplibre 5 as well (a test-setup
+problem with Ember 7's test helpers, fixed since).
+
+How an app sets it depends on its bundler. With Vite:
+
+```js
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+
+const loadMaplibre = () =>
+  import('maplibre-gl').then((maplibre) => {
+    maplibre.setWorkerUrl(workerUrl);
+    return maplibre;
+  });
+// <MaplibreGl @mapLib={{loadMaplibre}}> or <MapboxGl @mapLib={{loadMaplibre}}>
+```
+
+To support 6 in the addon: a documented `setWorkerUrl` step per bundler (Vite, ember-auto-import's
+webpack), or a config key (`mapboxGlConfig.configure({ maplibreWorkerUrl })`) the loader applies;
+then raise the peer range and the docs to 6.
 
 ## Proposals
 

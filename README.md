@@ -122,7 +122,7 @@ const clicked = (event) => console.log(event.lngLat);
 * Ember.js v5.8 or above
 * Embroider or ember-auto-import v2
 * Node.js v20 or above
-* mapbox-gl v3.24 or above, or maplibre-gl v4 or above
+* mapbox-gl v3.24 or above, or maplibre-gl v4 or v5 (v6 not yet: see DESIGN.md)
 
 ## Contributing
 

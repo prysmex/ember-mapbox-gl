@@ -118,7 +118,8 @@ export default class MapboxGlPopupComponent extends Component<MapboxGlPopupSigna
       if (popup.isOpen()) {
         popup.setLngLat(lngLat);
       } else {
-        popup.remove();
+        // A closed popup is already off the map. Don't call remove() on it: mapbox-gl fires
+        // `close` on every remove(), even then, so @onClose ran again when a new @lngLat reopened it.
         popup.addTo(map);
         popup.setLngLat(lngLat);
       }

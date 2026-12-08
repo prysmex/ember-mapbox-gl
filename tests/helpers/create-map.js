@@ -17,13 +17,18 @@ export default function setupMap(hooks, lib) {
       this.MapboxGl.accessToken = ACCESS_TOKEN;
     }
 
+    // The map lives in the test root, so markers and popups are found by `assert.dom` and
+    // `click`. On Ember 6.12.1+, `render()` uses `renderComponent`, which empties the root
+    // first: put the map's container back whenever that happens.
+    const root = document.querySelector('#ember-testing');
+    const container = root.appendChild(document.createElement('div'));
+    this.keepMapInRoot = new MutationObserver(() => {
+      if (!container.isConnected) root.appendChild(container);
+    });
+    this.keepMapInRoot.observe(root, { childList: true });
+
     await new Promise((resolve) => {
-      this.map = new this.MapboxGl.Map({
-        container: document
-          .querySelector('#ember-testing')
-          .appendChild(document.createElement('div')),
-        style: lib.style,
-      });
+      this.map = new this.MapboxGl.Map({ container, style: lib.style });
 
       this.map.style.once('data', () => resolve());
 
@@ -47,6 +52,7 @@ export default function setupMap(hooks, lib) {
   });
 
   hooks.afterEach(function () {
+    this.keepMapInRoot.disconnect();
     this.map.remove();
     document
       .querySelector('#ember-testing')
