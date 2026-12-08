@@ -1,0 +1,73 @@
+# Publishes @prysmex-engineering/ember-mapbox-gl to npm when CI passes on master and the version in
+# package.json is not on npm yet. To release: bump that version, push to master.
+# Auth: npm trusted publishing (OIDC). The trusted publisher on npmjs.com names this repo, publish.yml
+# and the `release` environment, and has stage-publish permission: each version waits on npmjs.com
+# for the maintainer to approve it before it goes public. See RELEASE.md.
+name: Publish
+
+on:
+  workflow_run:
+    workflows: [CI]
+    branches: [master]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: npm publish
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment: release # must match the trusted publisher on npmjs.com
+    permissions:
+      contents: write # tag + GitHub release
+      id-token: write # provenance and trusted publishing
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Is this version on npm?
+        id: version
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "$name@$version is already on npm, nothing to do"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.version.outputs.publish == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.version.outputs.publish == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+          cache: pnpm
+      - if: steps.version.outputs.publish == 'true'
+        run: npm install -g npm@latest # npm stage needs npm >= 11.15
+      - if: steps.version.outputs.publish == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.version.outputs.publish == 'true'
+        run: pnpm build
+
+      # The trusted publisher only allows staging: the version goes public when a maintainer
+      # approves it (npmjs.com → Staged Packages, or `npm stage list` + `npm stage approve <id>`).
+      - name: Stage on npm
+        if: steps.version.outputs.publish == 'true'
+        run: npm stage publish --provenance --access public
+
+      - name: Tag and GitHub release
+        if: steps.version.outputs.publish == 'true'
+        run: gh release create "v$VERSION" --target "$SHA" --title "v$VERSION" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
