@@ -1,0 +1,178 @@
+/* Brand: map blue, with Ember's orange as the accent */
+:root {
+  --vp-c-brand-1: #2f5fd0;
+  --vp-c-brand-2: #3a6ee8;
+  --vp-c-brand-3: #4a7cf0;
+  --vp-c-brand-soft: rgb(58 110 232 / 14%);
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #3a6ee8 30%, #e04e39);
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, #3a6ee8 50%, #e04e39 50%);
+  --vp-home-hero-image-filter: blur(56px);
+}
+
+.dark {
+  --vp-c-brand-1: #7fa2f7;
+  --vp-c-brand-2: #5d88f2;
+  --vp-c-brand-3: #3a6ee8;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --vp-home-hero-image-filter: blur(72px);
+  }
+}
+
+/* Home page hero: a real render of a demo, framed as a card */
+.VPHero .image-src {
+  max-width: 300px;
+  max-height: none;
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 22%);
+}
+
+@media (min-width: 640px) {
+  .VPHero .image-src {
+    max-width: 380px;
+  }
+}
+
+@media (min-width: 960px) {
+  .VPHero .image-src {
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 959px) {
+  .VPHero .image {
+    margin-bottom: 16px;
+  }
+}
+
+/* Live demos */
+.ember-demo {
+  position: relative;
+  margin: 16px 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--vp-c-bg-soft);
+}
+
+.ember-demo__canvas,
+.ember-demo__canvas > .map-wrapper,
+.ember-demo .demo-map {
+  width: 100%;
+  height: 100%;
+}
+
+/* The map container the addon creates inside its wrapper needs a size too. */
+.ember-demo .map-wrapper > .maplibregl-map,
+.ember-demo .map-wrapper > .mapboxgl-map {
+  width: 100%;
+  height: 100%;
+}
+
+.ember-demo__placeholder,
+.ember-demo__error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 16px;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  text-align: center;
+}
+
+.ember-demo__error {
+  color: var(--vp-c-danger-1);
+  white-space: pre-wrap;
+}
+
+/* VitePress styles every .vp-doc button/input/table; keep demo UI compact and on the map. */
+.ember-demo .demo-panel {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  max-width: calc(100% - 70px);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 92%);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 18%);
+  color: #1b1b1f;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.ember-demo .demo-panel--bottom {
+  top: auto;
+  bottom: 30px;
+}
+
+.ember-demo .demo-panel label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ember-demo .demo-panel button {
+  padding: 5px 10px;
+  border: 1px solid #2f5fd0;
+  border-radius: 6px;
+  background: #2f5fd0;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ember-demo .demo-panel button:hover {
+  background: #3a6ee8;
+}
+
+.ember-demo .maplibregl-popup-content,
+.ember-demo .mapboxgl-popup-content {
+  color: #1b1b1f;
+  font-size: 13px;
+}
+
+/* Example cards (home page and /examples/) */
+.examples-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.vp-doc a.examples-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+
+.vp-doc a.examples-card:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+.examples-card span {
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.home-showcase {
+  height: 460px;
+}

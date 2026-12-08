@@ -1,0 +1,13 @@
+{
+  "name": "docs-smoke",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Loads every page of the built docs site in Chromium and fails on errors, broken images or demos that don't render",
+  "type": "module",
+  "scripts": {
+    "smoke": "node docs-smoke.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  }
+}
