@@ -11,7 +11,7 @@
 [ember-observer-badge]: http://emberobserver.com/badges/@prysmex-engineering/ember-mapbox-gl.svg
 [ember-observer-url]: http://emberobserver.com/addons/@prysmex-engineering/ember-mapbox-gl
 
-Ember components for [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js/) and [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/): sources, layers, markers, popups, controls and events declared in your templates.
+Ember components for [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js/) and [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/): sources, layers, images, markers, popups, controls and events declared in your templates, and a camera and style that follow your state.
 
 **Docs, guides and live examples: https://prysmex.github.io/ember-mapbox-gl/**
 

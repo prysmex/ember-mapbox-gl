@@ -16,6 +16,7 @@ import { renderComponent } from '@ember/renderer';
 
 import MapCacheService from '@prysmex-engineering/ember-mapbox-gl/services/map-cache';
 import MapboxGlConfigService from '@prysmex-engineering/ember-mapbox-gl/services/mapbox-gl-config';
+import MapboxGlMapsService from '@prysmex-engineering/ember-mapbox-gl/services/mapbox-gl-maps';
 
 import type ApplicationInstance from '@ember/application/instance';
 
@@ -31,6 +32,7 @@ async function createOwner(): Promise<ApplicationInstance> {
     modules: {
       './services/map-cache': MapCacheService,
       './services/mapbox-gl-config': MapboxGlConfigService,
+      './services/mapbox-gl-maps': MapboxGlMapsService,
     },
   });
   await app.boot();

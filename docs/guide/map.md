@@ -20,7 +20,7 @@ description: The map component, its arguments, what it yields, errors, and sizin
 
 ## Options
 
-`@initOptions` are the [map options](https://docs.mapbox.com/mapbox-gl-js/api/map/#map-parameters) (`center`, `zoom`, `style`, `pitch`, `bounds`, …). They are merged over the `map` defaults of the config service and **read once**, when the map is created: changing them later does nothing. To move the camera or change the style afterwards, call the map's methods on `map.instance` (see [Fly to a location](../examples/flyto)).
+`@initOptions` are the [map options](https://docs.mapbox.com/mapbox-gl-js/api/map/#map-parameters) (`center`, `zoom`, `style`, `pitch`, `bounds`, …). They are merged over the `map` defaults of the config service and **read once**, when the map is created: changing them later does nothing. To have the camera, the style or the zoom limits follow your state, use the [camera, style and settings arguments](./camera-and-style) (`@center`, `@zoom`, `@mapStyle`, …), or call the map's methods on `map.instance` (see [Fly to a location](../examples/flyto)).
 
 ```js
 // config/environment.js: defaults for every map
@@ -46,7 +46,28 @@ The block renders once the map has fired `load`. `@mapLoaded` is called with the
 | `map.on` | [An event listener](./events). |
 | `map.control` | [A control](./controls). |
 | `map.terrain` | [3D terrain](./3d-and-terrain). |
+| `map.image` | [An image](./sources-and-layers#images), for icons and patterns. |
 | `map.cache` | Whether the map is cached (`@cacheKey` given). |
+
+## From elsewhere {#elsewhere}
+
+Inside the block, `map.instance` is the map. To reach it from outside (another component, a service), give the map an `@id`: while it is rendered and loaded, the `mapbox-gl-maps` service returns it.
+
+```gjs
+<MapboxGl @id="main" as |map|>…</MapboxGl>
+```
+
+```js
+import { service } from '@ember/service';
+
+export default class Toolbar extends Component {
+  @service mapboxGlMaps;
+
+  zoomIn = () => this.mapboxGlMaps.get('main')?.zoomIn();
+}
+```
+
+`get(id)` is autotracked: a getter that reads it updates when the map loads or goes away. Apps on the strict resolver [register the service](./getting-started#register-the-services).
 
 ## Errors {#errors}
 

@@ -26,18 +26,23 @@ Supported: Ember 5.8 and newer, Embroider (Vite) or ember-auto-import v2, Node 2
 
 ## Register the services
 
-The components use two services: `mapbox-gl-config` (global options and the Mapbox token) and `map-cache` (maps kept between renders, see [Caching maps](./caching)).
+The components use three services: `mapbox-gl-config` (global options and the Mapbox token), `map-cache` (maps kept between renders, see [Caching maps](./caching)) and `mapbox-gl-maps` (maps rendered with an `@id`, see [The map](./map#elsewhere); only looked up when a map has an `@id`).
 
 Apps built with ember-cli (classic or Embroider compat) get them automatically. Apps on the strict resolver (`ember-strict-application-resolver`, or Ember 7's default) list them in `modules`:
 
 ```ts
-import { MapCacheService, MapboxGlConfigService } from '@prysmex-engineering/ember-mapbox-gl';
+import {
+  MapCacheService,
+  MapboxGlConfigService,
+  MapboxGlMapsService,
+} from '@prysmex-engineering/ember-mapbox-gl';
 
 export default class App extends Application {
   modules = {
     // ...
     './services/map-cache': MapCacheService,
     './services/mapbox-gl-config': MapboxGlConfigService,
+    './services/mapbox-gl-maps': MapboxGlMapsService,
   };
 }
 ```

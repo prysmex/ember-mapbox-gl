@@ -32,3 +32,11 @@ Holds the maps rendered with `@cacheKey`. See [Caching](../guide/caching).
 | `hasMap(key)` | Whether a map is cached under `key`. |
 | `getMap(key)` | `{ mapLoader, metadata, layers }`; the map is `mapLoader.map`. |
 | `deleteMap(key)` | Forget the map (it is not removed). |
+
+## `mapbox-gl-maps` {#mapbox-gl-maps}
+
+The maps rendered with `@id`, while they are rendered and loaded. New in 4.1. See [The map](../guide/map#elsewhere).
+
+| Method | |
+| --- | --- |
+| `get(id)` | The map, or `undefined`. Autotracked. |

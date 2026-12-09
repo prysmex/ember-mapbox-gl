@@ -70,6 +70,7 @@
   },
   "dependencies": {
     "@ember/render-modifiers": "^4.0.0",
+    "@ember/test-waiters": "^3.0.0 || ^4.0.0",
     "@embroider/addon-shim": "^1.11.0",
     "decorator-transforms": "^2.4.0",
     "ember-resources": "^7.1.0"
@@ -143,6 +144,7 @@
     "type": "addon",
     "main": "addon-main.cjs",
     "app-js": {
+      "./components/mapbox-gl/image.js": "./dist/_app_/components/mapbox-gl/image.js",
       "./components/mapbox-gl/index.js": "./dist/_app_/components/mapbox-gl/index.js",
       "./components/mapbox-gl/layer.js": "./dist/_app_/components/mapbox-gl/layer.js",
       "./components/mapbox-gl/marker.js": "./dist/_app_/components/mapbox-gl/marker.js",
@@ -152,7 +154,8 @@
       "./helpers/mapbox-gl-on.js": "./dist/_app_/helpers/mapbox-gl-on.js",
       "./helpers/mapbox-gl-terrain.js": "./dist/_app_/helpers/mapbox-gl-terrain.js",
       "./services/map-cache.js": "./dist/_app_/services/map-cache.js",
-      "./services/mapbox-gl-config.js": "./dist/_app_/services/mapbox-gl-config.js"
+      "./services/mapbox-gl-config.js": "./dist/_app_/services/mapbox-gl-config.js",
+      "./services/mapbox-gl-maps.js": "./dist/_app_/services/mapbox-gl-maps.js"
     }
   },
   "peerDependenciesMeta": {

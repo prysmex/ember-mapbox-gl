@@ -22,7 +22,11 @@ The demos run on **MapLibre GL JS** with [OpenFreeMap](https://openfreemap.org)'
   <a class="examples-card" href="./custom-control"><strong>Add a custom control</strong><span>Navigation and your own control.</span></a>
   <a class="examples-card" href="./add-terrain"><strong>Add 3D terrain to a map</strong><span>The Alps, in relief.</span></a>
   <a class="examples-card" href="./animate-point-along-line"><strong>Animate a point</strong><span>Tracked state drives the source.</span></a>
+  <a class="examples-card" href="./camera-and-style"><strong>Camera and style from state</strong><span>@center, @zoom and @mapStyle.</span></a>
+  <a class="examples-card" href="./add-an-icon"><strong>Add an icon</strong><span>map.image in a symbol layer.</span></a>
 </div>
+
+The last two are not upstream ports: they show the arguments added in 4.1.
 
 ## Parity with the upstream examples
 

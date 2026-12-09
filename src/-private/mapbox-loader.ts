@@ -1,5 +1,6 @@
 import { tracked } from '@glimmer/tracking';
 import { next } from '@ember/runloop';
+import { waitForPromise } from '@ember/test-waiters';
 
 import type mapboxgl from 'mapbox-gl';
 import type { ErrorEvent, Map as MapboxMap, MapOptions } from 'mapbox-gl';
@@ -36,6 +37,13 @@ export class MapboxError extends Error {
   }
 }
 
+let waitForMapLoads = false;
+
+/** Turned on by `setupMapLoadWaiting(hooks)` (test-support): settled() waits for map loads. */
+export function setWaitForMapLoads(value: boolean): void {
+  waitForMapLoads = value;
+}
+
 export default class MapboxLoader {
   map: MapboxMap | undefined;
   MapboxGl: MapboxGL | undefined;
@@ -53,7 +61,10 @@ export default class MapboxLoader {
     onMapLoaded: ((map: MapboxMap) => void) | undefined,
     loadLib: MapLibLoader,
   ) {
-    void this.load(accessToken, options, onMapLoaded, loadLib);
+    const loading = this.load(accessToken, options, onMapLoaded, loadLib);
+    // Off by default: a map that never loads (no network, a style that never answers) would
+    // otherwise hold every settled() of an app's tests.
+    if (waitForMapLoads) void waitForPromise(loading);
   }
 
   async load(

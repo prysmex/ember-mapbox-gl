@@ -22,10 +22,13 @@ When `@options` changes, the source is updated in place, depending on its type:
 | Type | What updates |
 | --- | --- |
 | `geojson` | `data`, with `setData`. This is how you animate or refresh data: see [Animate a point](../examples/animate-point-along-line). |
-| `image` | `coordinates`, with `setCoordinates`. |
-| `vector` | `tiles`, with `setTiles`. |
+| `image` | `coordinates`, with `setCoordinates`; a new `url` (4.1), with `updateImage`. |
+| `vector` | `tiles`, with `setTiles`; a new `url` (4.1), with `setUrl`. |
+| `raster` | A new `tiles` or `url` (4.1), with `setTiles` or `setUrl`. |
 
-Other changes, and other types, need a new source: render it under a new `@sourceId`.
+The 4.1 updates compare the new value with the last one given, so a new `@options` object with the same `url` or `tiles` doesn't reload tiles. Other changes, and other types, need a new source: render it under a new `@sourceId` (`@sourceId` itself is read once).
+
+After a new [`@mapStyle`](./camera-and-style#style), the source is added back with its current `@options`.
 
 A `geojson` source with no `data` yet starts as an empty FeatureCollection, so you can render it before the data has loaded.
 
@@ -38,7 +41,7 @@ When a source leaves the template, it is removed from the map once no layer uses
 | Argument | |
 | --- | --- |
 | `@layer` | The layer. `layout`, `paint`, `filter`, `minzoom` and `maxzoom` are applied again when they change. |
-| `@before` | Id of an existing layer to insert this one under. Without it, the layer goes on top. Read once. |
+| `@before` | Id of an existing layer to insert this one under. Without it, the layer goes on top. When it changes (4.1), the layer moves there; a `@before` that isn't on the map is skipped. |
 | `@onDidInsert` | Called with the layer after it is added. |
 | `@onDidUpdate` | Called with the layer after an update. |
 
@@ -52,6 +55,28 @@ Default `layout` and `paint` per layer type can be set in the config service's `
 }
 ```
 
+## Images {#images}
+
+Icons (`icon-image`) and patterns (`fill-pattern`, `line-pattern`) refer to images by name. `map.image` adds one: from a URL with `@url`, or the image itself with `@image` (an `<img>`, `ImageData`, an `ImageBitmap` or `{ width, height, data }`). Its block renders once the image is on the map, so the layers that use it go inside:
+
+```gjs
+<map.image @imageId="pin" @url="/images/pin.png" @options={{hash pixelRatio=2}}>
+  <map.source @options={{this.places}} as |source|>
+    <source.layer @layer={{hash type="symbol" layout=(hash icon-image="pin")}} />
+  </map.source>
+</map.image>
+```
+
+| Argument | |
+| --- | --- |
+| `@imageId` | The name layers use. |
+| `@url` | Loaded with `map.loadImage()`. A change loads and swaps the image. |
+| `@image` | The image itself, instead of `@url`. A change swaps it. |
+| `@options` | `pixelRatio`, `sdf`, `stretchX`, …: `map.addImage()` options. |
+| `@onLoad` / `@onError` | When the image has been added / when `@url` fails. |
+
+The image is removed with the component (kept on a [cached map](./caching)) and added back after a new `@mapStyle`. New in 4.1. Example: [Add an icon](../examples/add-an-icon).
+
 ## Layers on other sources
 
 `map.layer` adds a layer to a source added some other way: a source of the style, or one added in `@mapLoaded`. Name it with `source` in the layer:
@@ -62,4 +87,4 @@ Default `layout` and `paint` per layer type can be set in the config service's `
 
 ## Examples
 
-[GeoJSON line](../examples/geojson-line) · [GeoJSON polygon](../examples/geojson-polygon) · [Clusters](../examples/cluster) · [Heatmap](../examples/heatmap-layer)
+[GeoJSON line](../examples/geojson-line) · [GeoJSON polygon](../examples/geojson-polygon) · [Clusters](../examples/cluster) · [Heatmap](../examples/heatmap-layer) · [Add an icon](../examples/add-an-icon)

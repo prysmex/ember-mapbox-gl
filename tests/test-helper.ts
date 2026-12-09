@@ -9,6 +9,7 @@ import EmberApp from 'ember-strict-application-resolver';
 
 import MapCacheService from '#src/services/map-cache.ts';
 import MapboxGlConfigService from '#src/services/mapbox-gl-config.ts';
+import MapboxGlMapsService from '#src/services/mapbox-gl-maps.ts';
 
 import config, { ACCESS_TOKEN } from './helpers/config.ts';
 
@@ -24,6 +25,7 @@ class TestApp extends EmberApp {
     // v2 addon services are not auto-registered under the strict resolver
     './services/map-cache': MapCacheService,
     './services/mapbox-gl-config': MapboxGlConfigService,
+    './services/mapbox-gl-maps': MapboxGlMapsService,
   };
 }
 

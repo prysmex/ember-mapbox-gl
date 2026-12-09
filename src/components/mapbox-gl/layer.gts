@@ -5,6 +5,8 @@ import { service } from '@ember/service';
 
 import { resource, use } from 'ember-resources';
 
+import { consumeStyleEpoch, styleState } from '../../-private/style-state.ts';
+
 import type MapCacheService from '../../services/map-cache.ts';
 import type MapboxGlConfigService from '../../services/mapbox-gl-config.ts';
 import type Owner from '@ember/owner';
@@ -79,6 +81,9 @@ export default class MapboxGlLayerComponent extends Component<MapboxGlLayerSigna
   declare cacheKey?: string;
   declare cache?: boolean;
   declare map?: MapboxMap;
+  /** The `@before` the layer was last placed with: it moves only when that changes. */
+  _before: string | undefined;
+  _styleEpoch = 0;
 
   get _sourceId(): string | undefined {
     return this.args.layer?.source ?? this.args._sourceId;
@@ -136,8 +141,15 @@ export default class MapboxGlLayerComponent extends Component<MapboxGlLayerSigna
 
     const layer = this._layer;
 
+    this._before = before;
+    const style = styleState(map);
+    this._styleEpoch = style.epoch;
+
     // Show the layer if it was hidden, otherwise add it
-    if (map.getLayer(this.layerId)) {
+    if (style.loading) {
+      // A new `@mapStyle` is loading: the layer is added once it has (see `updateLayer`).
+      this._styleEpoch = -1;
+    } else if (map.getLayer(this.layerId)) {
       map.setLayoutProperty(this.layerId, 'visibility', 'visible');
     } else {
       map.addLayer(layer, before);
@@ -160,6 +172,34 @@ export default class MapboxGlLayerComponent extends Component<MapboxGlLayerSigna
   }
 
   @use updateLayer = resource(() => {
+    const map = this.args.map;
+    const epoch = consumeStyleEpoch(map);
+    if (styleState(map).loading) return;
+
+    if (epoch !== this._styleEpoch) {
+      this._styleEpoch = epoch;
+      // A new `@mapStyle` loaded without this layer: add it back, with its current spec.
+      if (!map.getLayer(this.layerId)) {
+        const before = this.args.before;
+        this._before = before;
+        map.addLayer(
+          this._layer,
+          before && map.getLayer(before) ? before : undefined,
+        );
+        return;
+      }
+    }
+
+    const before = this.args.before;
+    if (before !== this._before) {
+      this._before = before;
+      // No `@before` (any more) puts the layer on top, as when it is added. A `@before` that
+      // isn't on the map is skipped: the libraries refuse it.
+      if (before === undefined || map.getLayer(before)) {
+        map.moveLayer(this.layerId, before);
+      }
+    }
+
     const layer = this._layer;
 
     if (layer.layout) {

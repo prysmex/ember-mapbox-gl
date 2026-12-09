@@ -6,6 +6,7 @@ import { service } from '@ember/service';
 
 import { resource, use } from 'ember-resources';
 
+import { consumeStyleEpoch, styleState } from '../../-private/style-state.ts';
 import MapboxGlLayer from './layer.gts';
 
 import type MapCacheService from '../../services/map-cache.ts';
@@ -128,11 +129,27 @@ export default class MapboxGlSourceComponent extends Component<MapboxGlSourceSig
 
   _map: MapboxMap;
   _liveSourceId: string;
+  _styleEpoch = 0;
+  /** The `url`/`tiles` last given to the map: they are set again only when they change. */
+  _applied: { url?: string; tiles?: string[] } = {};
 
   @use updateSource = resource(() => {
+    // After a new `@mapStyle` loads the source is gone: add it again (the epoch never changes
+    // on a map whose style doesn't).
+    const epoch = consumeStyleEpoch(this.args.map);
+    if (styleState(this.args.map).loading) return;
+    const newStyle = epoch !== this._styleEpoch;
+    this._styleEpoch = epoch;
+
     const source = this.args.map.getSource(this.sourceId);
+    const { url, tiles } = this.args.options as {
+      url?: string;
+      tiles?: string[];
+    };
 
     if (!source) {
+      this._applied = { url, tiles };
+
       const options = { ...this.args.options };
       if (options?.type === 'geojson' && !options.data) {
         /*
@@ -148,15 +165,41 @@ export default class MapboxGlSourceComponent extends Component<MapboxGlSourceSig
       } catch (e) {
         console.error('Error adding source', this.sourceId, e);
       }
+    } else if (newStyle) {
+      // The new style has a source with this id: leave it.
+      return;
     } else {
       const options = this.args.options;
+      const changedUrl = url !== undefined && url !== this._applied.url;
+      const changedTiles =
+        tiles !== undefined &&
+        JSON.stringify(tiles) !== JSON.stringify(this._applied.tiles);
+      this._applied = { url, tiles };
+
       if (options.type === 'geojson' && options?.data) {
         (source as GeoJSONSource).setData(options.data);
+      } else if (
+        options.type === 'image' &&
+        changedUrl &&
+        options.coordinates
+      ) {
+        // A new image: `updateImage` takes the url and the coordinates together.
+        (source as ImageSource).updateImage({
+          url: url,
+          coordinates: options.coordinates,
+        });
       } else if (options.type === 'image' && options?.coordinates) {
         (source as ImageSource).setCoordinates(options.coordinates);
       } else if (options.type === 'vector' && options.tiles) {
         // For vector source type
         (source as VectorTileSource).setTiles(options.tiles);
+      } else if (
+        (options.type === 'vector' || options.type === 'raster') &&
+        changedUrl
+      ) {
+        (source as VectorTileSource).setUrl(url);
+      } else if (options.type === 'raster' && changedTiles) {
+        (source as VectorTileSource).setTiles(tiles);
       }
     }
   });

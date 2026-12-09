@@ -54,3 +54,17 @@ The function returns the module (or a promise of it); its default export is used
 ## Code that needs the library itself
 
 `map.instance` is the map. For classes such as `NavigationControl` or `LngLatBounds`, import them from the library you use. The import is cheap when a map has already loaded it.
+
+## Types
+
+`<MaplibreGl>` is typed with MapLibre's map (new in 4.1): `@mapLoaded`, `@mapReloaded` and `map.instance` get a `maplibregl.Map`. For your own signatures, `/maplibre` exports `MaplibreGlYield`, `MaplibreGlArgs` and `MaplibreGlSignature`; `components/mapbox-gl` exports the mapbox-gl ones (`MapboxGlYield`, …), unchanged.
+
+```ts
+import type { MaplibreGlYield } from '@prysmex-engineering/ember-mapbox-gl/maplibre';
+
+interface Signature {
+  Args: { map: MaplibreGlYield }; // map.instance is a maplibregl.Map
+}
+```
+
+Source and layer arguments keep mapbox-gl's style-spec types: the two specs match for what they share.

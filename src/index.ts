@@ -1,3 +1,4 @@
+export { default as MapboxGlImage } from './components/mapbox-gl/image.gts';
 export { default as MapboxGl } from './components/mapbox-gl/index.gts';
 export { default as MapboxGlLayer } from './components/mapbox-gl/layer.gts';
 export { default as MapboxGlMarker } from './components/mapbox-gl/marker.gts';
@@ -9,3 +10,4 @@ export { default as mapboxGlTerrain } from './helpers/mapbox-gl-terrain.ts';
 export { default as MapCacheService } from './services/map-cache.ts';
 export type { MapboxGlConfig } from './services/mapbox-gl-config.ts';
 export { default as MapboxGlConfigService } from './services/mapbox-gl-config.ts';
+export { default as MapboxGlMapsService } from './services/mapbox-gl-maps.ts';

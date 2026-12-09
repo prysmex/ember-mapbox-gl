@@ -1,6 +1,8 @@
 import Helper from '@ember/component/helper';
 import { guidFor } from '@ember/object/internals';
 
+import { consumeStyleEpoch, styleState } from '../-private/style-state.ts';
+
 import type { Map as MapboxMap } from 'mapbox-gl';
 import type {
   RasterDEMSourceSpecification,
@@ -48,6 +50,10 @@ export default class MapboxGlTerrain extends Helper<MapboxGlTerrainSignature> {
     ]: MapboxGlTerrainSignature['Args']['Positional'] = [],
     { map, sourceId }: MapboxGlTerrainSignature['Args']['Named'],
   ) {
+    // Runs again after a new `@mapStyle` loads, which drops the terrain and its source.
+    consumeStyleEpoch(map);
+    if (styleState(map).loading) return;
+
     // Use provided sourceId or default to a unique identifier
     this.sourceId = sourceId ?? this.sourceId;
     this.map = map;

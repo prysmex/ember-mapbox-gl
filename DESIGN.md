@@ -120,6 +120,40 @@ Changes in behaviour. None changes an argument, a yield or a service; Prysmex's 
 8. **`sideEffects`** in package.json: `**/*.css`, plus the test and demo app (needed for the test
    build). Bundlers may drop unused modules of the addon.
 
+## Added in 4.1: arguments that follow state
+
+Additive only: every new argument is optional, a map without them makes no extra map calls, and
+the existing tests run unchanged. `tests/integration/components/map-arguments-test.gjs` pins it
+with call counts (`jumpTo`, `setStyle`, `moveLayer`, `addLayer`, `setPaintProperty`, …).
+
+- **Camera:** `@center`, `@zoom`, `@bearing`, `@pitch` win over `@initOptions` at creation and move
+  the map (`@cameraTransition`: jump, ease, fly) when they change. Skipped when the map already
+  shows the value (state copied back on `moveend` doesn't loop). A map reused through `@cacheKey`
+  is not moved on reattach.
+- **Settings:** `@minZoom`, `@maxZoom`, `@maxBounds`, `@cursor`, `@projection`, `@light`, `@fog`
+  (mapbox-gl), `@sky` (maplibre-gl). Methods called by name; a missing one warns once.
+- **Style:** `@mapStyle` swaps the style with `setStyle(style, { diff: false })`. A per-map tracked
+  epoch (`-private/style-state.ts`, a WeakMap keyed by the map) is bumped on the next
+  `style.load`; sources, layers, images, terrain and the style settings read it and add
+  themselves back. Not a curried argument: a change never re-creates the yielded components.
+- **`@before`** moves the layer with `moveLayer` when it changes, never on the first run; a missing
+  target is skipped. Prysmex's `getLayerAbove` value is computed once, so it never moves.
+- **Sources:** `url` (image, vector, raster) and `tiles` (raster) are set again when their value
+  changes. The 4.0 branches (`setData`, `setCoordinates`, vector `setTiles`) are untouched.
+- **`map.image`:** `@imageId` with `@url` or `@image`, block rendered once added. Handles
+  `loadImage` with a callback (mapbox-gl) or a promise (maplibre-gl 4+).
+- **`@id`** registers the map on the new `mapbox-gl-maps` service (looked up only when used).
+- **`setupMapLoadWaiting(hooks)`** (`/test-support`): opt-in test waiter for map loads. Opt-in
+  because a map that never loads would hold every `settled()` of an app's suite. Adds
+  `@ember/test-waiters` as a dependency (it is in every Ember app already).
+- **Types:** `MapboxGlArgs`, `MapboxGlSignature`, `MapboxGlYield` take the map class, defaulting to
+  mapbox-gl's; `/maplibre` exports `MaplibreGl*` with `maplibregl.Map`. Prysmex's
+  `PrysmexMapYieldedMap extends MapboxGlYield` compiles unchanged (the yield only gains `image`).
+
+Left out: cluster and hover-state helpers (the [cluster](docs/examples/cluster.md) and
+[hover](docs/examples/hover-styles.md) examples show the pattern with `map.on` and
+`map.instance`), and `@sourceId` changes (render under a new id instead).
+
 ## Tests
 
 - `tests/helpers/libraries.js`: `forEachLibrary(name, cb)` runs a module on maplibre-gl always and
@@ -196,7 +230,7 @@ then raise the peer range and the docs to 6.
 
 ## Proposals
 
-Not implemented: each changes or adds API. Ordered by value.
+Not implemented unless marked: each changes or adds API. Ordered by value.
 
 ### Ember
 
@@ -208,10 +242,11 @@ Not implemented: each changes or adds API. Ordered by value.
    (`<div {{map.on "click" this.clicked}}>`) or resources they would have a clear lifecycle; as
    plain functions with `registerDestructor` they would be lighter. Keep the helper forms as
    aliases for a major.
-3. **Test waiters.** Wrap the loader's promise in `@ember/test-waiters` (`waitForPromise`) so
+3. **Done in 4.1, opt-in** (`setupMapLoadWaiting`). **Test waiters.** Wrap the loader's promise in `@ember/test-waiters` (`waitForPromise`) so
    `await render()` and `settled()` wait for the map. Apps' tests could drop `waitFor` for the
    block.
-4. **Provide/consume context** (`ember-provide-consume-context`) instead of threading `map=` through
+4. **Partly done in 4.1:** `@id` + the `mapbox-gl-maps` service reach a map from outside its block,
+   with no new dependency. **Provide/consume context** (`ember-provide-consume-context`) instead of threading `map=` through
    every yielded component. It would let `<MapLayer>` work anywhere inside a map without
    `source.layer` currying, and make standalone imports simpler.
 5. **Plain functions as helpers** (Ember 4.5+) for anything stateless, and the Ember 7.1 built-in
@@ -222,7 +257,7 @@ Not implemented: each changes or adds API. Ordered by value.
 
 ### Library-agnostic API
 
-8. **Generic types per library**: `MapboxGlSignature<TMap>` so `map.instance` is `maplibregl.Map`
+8. **Done in 4.1.** **Generic types per library**: `MapboxGlSignature<TMap>` so `map.instance` is `maplibregl.Map`
    under `<MaplibreGl>`. Today it is typed as mapbox-gl's.
 9. **CSS-free entries** (`/mapbox/no-css`, `/maplibre/no-css`) for apps that ship the stylesheet
    themselves.
@@ -243,4 +278,4 @@ Not implemented: each changes or adds API. Ordered by value.
     `else` (from reading the code; not reproduced). Reject only on style errors, log the rest.
 15. **`map.control` reads private `_controls` and `_container`** to find and hide cached controls.
     Keep a map of controls in the helper instead.
-16. **`@before` and `@sourceId` are read once.** Document or support changes.
+16. **`@before` done in 4.1** (moves on change). **`@sourceId` is read once:** documented.

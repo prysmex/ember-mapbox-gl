@@ -1,4 +1,5 @@
 // Components
+import type MapboxGlImage from './components/mapbox-gl/image.gts';
 import type MapboxGl from './components/mapbox-gl/index.gts';
 import type MapboxGlLayer from './components/mapbox-gl/layer.gts';
 import type MapboxGlMarker from './components/mapbox-gl/marker.gts';
@@ -12,6 +13,7 @@ import type MapboxGlTerrain from './helpers/mapbox-gl-terrain.ts';
 export default interface EmberMapboxGlRegistry {
   // Components
   MapboxGl: typeof MapboxGl;
+  MapboxGlImage: typeof MapboxGlImage;
   MapboxGlLayer: typeof MapboxGlLayer;
   MapboxGlMarker: typeof MapboxGlMarker;
   MapboxGlPopup: typeof MapboxGlPopup;
