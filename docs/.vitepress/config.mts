@@ -6,8 +6,11 @@ import { babel } from '@rollup/plugin-babel';
 // GitHub Pages serves the site from /ember-mapbox-gl/; local dev and preview use /.
 const base = process.env.DOCS_BASE ?? '/';
 
-/** Absolute URL of the deployed site, for social cards (og:image must be absolute). */
-const siteUrl = 'https://prysmex.github.io/ember-mapbox-gl/';
+/**
+ * Absolute URL of the deployed site, for social cards (og:image must be absolute). Set
+ * DOCS_SITE_URL when deploying anywhere else than GitHub Pages (e.g. a Vercel URL).
+ */
+const siteUrl = process.env.DOCS_SITE_URL ?? 'https://prysmex.github.io/ember-mapbox-gl/';
 
 const title = 'ember-mapbox-gl';
 const description =
