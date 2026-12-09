@@ -31,3 +31,7 @@ On a [cached map](./caching), give the control a name with `idName=`: when its b
 ```gjs
 {{map.control this.navigation "top-right" idName="navigation"}}
 ```
+
+## Overlays and tools as controls
+
+Anything that implements the control interface goes through `map.control`, and leaves with its block: [deck.gl's `MapboxOverlay`](./deck-gl), or a drawing library like Mapbox GL Draw ([Drawing and editing](./drawing)).

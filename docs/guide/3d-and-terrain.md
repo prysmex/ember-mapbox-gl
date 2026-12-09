@@ -35,3 +35,9 @@ Without a source specification, the source is `mapbox://mapbox.mapbox-terrain-de
 ::: info Changed in 4.1
 Before 4.1 the default `url` and `tileSize` overrode the ones you passed. Now yours win, and passing `tiles` drops the default `url`. Calls without a source specification are unchanged.
 :::
+
+## Going further
+
+- [Custom layers and Three.js](./custom-layers): your own 3D models in the map, sharing its depth buffer with buildings and terrain ([drone fleet](../showcase/threejs-drones)).
+- [Camera choreography](./camera-choreography): flying a camera over terrain ([terrain flyover](../showcase/terrain-flyover)) and story maps ([volcanoes](../showcase/story-map)).
+- [Globe and atmosphere](./globe-and-atmosphere): the sky and horizon over a tilted map.

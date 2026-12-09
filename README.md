@@ -15,6 +15,8 @@ Ember components for [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js/) and [
 
 **Docs, guides and live examples: https://ember-mapbox-gl.vercel.app/**
 
+The [showcase](https://ember-mapbox-gl.vercel.app/showcase/) pushes further: Three.js and deck.gl inside the map, a spinning globe, a terrain flyover, a story map, live data and a drawing tool, each one a single component.
+
 ## Installation
 
 With Mapbox GL JS:

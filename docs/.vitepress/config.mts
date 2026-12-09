@@ -20,7 +20,8 @@ const description =
 /**
  * Vue owns `.md`/`.vue`; Ember compiles `.gjs`/`.gts` (the demos) and the addon's dist through
  * `@embroider/vite` and the Babel chain in `docs/babel.config.cjs`. Babel skips VitePress, Vue and
- * Markdown modules: they need none of the Ember transforms.
+ * Markdown modules, and the WebGL libraries the demos load (MapLibre, Three.js, deck.gl): they need
+ * none of the Ember transforms.
  *
  * Do not add `@glimmer/tracking` to docs/package.json: declared, the demos' imports resolve to the
  * npm package (with its own copy of `@glimmer/validator`) instead of ember-source's, and `@tracked`
@@ -29,7 +30,7 @@ const description =
 const notEmber = [
   /\.vue($|\?)/,
   /\.md($|\?)/,
-  /[\\/]node_modules[\\/](\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(vitepress|vue|@vue|@vueuse|shiki|@shikijs|@docsearch|minisearch|mark\.js|focus-trap|tabbable|maplibre-gl)[\\/]/,
+  /[\\/]node_modules[\\/](\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(vitepress|vue|@vue|@vueuse|shiki|@shikijs|@docsearch|minisearch|mark\.js|focus-trap|tabbable|maplibre-gl|three|@deck\.gl|@luma\.gl|@loaders\.gl|@math\.gl|@probe\.gl)[\\/]/,
 ];
 
 /**
@@ -88,6 +89,7 @@ export default defineConfig({
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'Examples', link: '/examples/' },
+      { text: 'Showcase', link: '/showcase/' },
       { text: 'API', link: '/api/map' },
       { text: 'Mapbox GL JS', link: 'https://docs.mapbox.com/mapbox-gl-js/' },
       { text: 'MapLibre', link: 'https://maplibre.org/maplibre-gl-js/docs/' },
@@ -117,6 +119,34 @@ export default defineConfig({
           ],
         },
       ],
+      '/showcase/': [
+        {
+          text: 'Showcase',
+          items: [
+            { text: 'Overview', link: '/showcase/' },
+            { text: 'Three.js drone fleet', link: '/showcase/threejs-drones' },
+            { text: 'deck.gl hexagons', link: '/showcase/deckgl-hexagons' },
+            { text: 'Spinning globe', link: '/showcase/globe-spin' },
+            { text: 'Terrain flyover', link: '/showcase/terrain-flyover' },
+            { text: 'Story map', link: '/showcase/story-map' },
+            { text: 'Live flights', link: '/showcase/live-flights' },
+            { text: 'Swipe compare', link: '/showcase/swipe-compare' },
+            { text: 'Draw and measure', link: '/showcase/draw-measure' },
+          ],
+        },
+        {
+          text: 'Guides',
+          collapsed: true,
+          items: [
+            { text: 'Custom layers and Three.js', link: '/guide/custom-layers' },
+            { text: 'deck.gl', link: '/guide/deck-gl' },
+            { text: 'Animation and real-time data', link: '/guide/animation' },
+            { text: 'Globe and atmosphere', link: '/guide/globe-and-atmosphere' },
+            { text: 'Camera choreography', link: '/guide/camera-choreography' },
+            { text: 'Drawing and editing', link: '/guide/drawing' },
+          ],
+        },
+      ],
       '/': [
         {
           text: 'Guide',
@@ -133,6 +163,17 @@ export default defineConfig({
             { text: '3D and terrain', link: '/guide/3d-and-terrain' },
             { text: 'Caching maps', link: '/guide/caching' },
             { text: 'Testing', link: '/guide/testing' },
+          ],
+        },
+        {
+          text: 'Going further',
+          items: [
+            { text: 'Custom layers and Three.js', link: '/guide/custom-layers' },
+            { text: 'deck.gl', link: '/guide/deck-gl' },
+            { text: 'Animation and real-time data', link: '/guide/animation' },
+            { text: 'Globe and atmosphere', link: '/guide/globe-and-atmosphere' },
+            { text: 'Camera choreography', link: '/guide/camera-choreography' },
+            { text: 'Drawing and editing', link: '/guide/drawing' },
           ],
         },
         {

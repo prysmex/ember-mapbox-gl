@@ -176,3 +176,192 @@
 .home-showcase {
   height: 460px;
 }
+
+/* Showcase demos */
+.ember-demo .demo-panel button.demo-toggle {
+  border-color: #c9d3ee;
+  background: #fff;
+  color: #2f5fd0;
+}
+
+.ember-demo .demo-panel button.demo-toggle:hover {
+  background: #eef2fd;
+}
+
+.ember-demo .demo-panel button.demo-toggle.active {
+  border-color: #2f5fd0;
+  background: #2f5fd0;
+  color: #fff;
+}
+
+.ember-demo .demo-panel input[type='range'] {
+  width: 110px;
+  accent-color: #2f5fd0;
+}
+
+.ember-demo .demo-panel--wide {
+  right: 50px;
+  max-width: none;
+}
+
+.ember-demo .demo-panel--wide input[type='range'] {
+  flex: 1;
+  min-width: 80px;
+}
+
+.ember-demo .demo-stat {
+  color: #3c3c43;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Terrain flyover: the walker */
+.demo-walker {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #e04e39;
+  box-shadow: 0 0 0 0 rgb(224 78 57 / 60%);
+  animation: demo-pulse 1.6s infinite;
+}
+
+@keyframes demo-pulse {
+  70% {
+    box-shadow: 0 0 0 16px rgb(224 78 57 / 0%);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgb(224 78 57 / 0%);
+  }
+}
+
+/* Story map: a scrolling column of chapters over the map */
+.ember-demo .demo-story {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: min(300px, 55%);
+  padding: 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.ember-demo .demo-story__chapter {
+  margin-bottom: 55vh;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 18%);
+  color: #1b1b1f;
+  opacity: 0.45;
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+
+.ember-demo .demo-story__chapter.is-active {
+  opacity: 1;
+}
+
+.ember-demo .demo-story__chapter h3 {
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.ember-demo .demo-story__chapter p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ember-demo .demo-story__end {
+  height: 40%;
+}
+
+/* Swipe compare: two maps, one on top of the other */
+.ember-demo .demo-compare {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.ember-demo .demo-compare__map {
+  position: absolute;
+  inset: 0;
+}
+
+.ember-demo .demo-compare__divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 28px;
+  margin-left: -14px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.ember-demo .demo-compare__divider::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 13px;
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 6px rgb(0 0 0 / 40%);
+  content: '';
+}
+
+.ember-demo .demo-compare__divider span {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #2f5fd0;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 40%);
+}
+
+.ember-demo .demo-compare__tag {
+  position: absolute;
+  top: 10px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.ember-demo .demo-compare__tag--left {
+  left: 10px;
+}
+
+.ember-demo .demo-compare__tag--right {
+  right: 50px;
+}
+
+/* Showcase cards: a picture above the title */
+.vp-doc a.examples-card img {
+  width: calc(100% + 32px);
+  aspect-ratio: 16 / 10;
+  margin: -16px -16px 4px;
+  max-width: none;
+  border-radius: 12px 12px 0 0;
+  object-fit: cover;
+}
+
+/* Globe demos: space around the globe */
+.ember-demo .demo-map--space {
+  background: radial-gradient(circle at 50% 45%, #13224d 0%, #050a1c 60%, #01030a 100%);
+}

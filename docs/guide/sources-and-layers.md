@@ -88,3 +88,9 @@ The image is removed with the component (kept on a [cached map](./caching)) and 
 ## Examples
 
 [GeoJSON line](../examples/geojson-line) · [GeoJSON polygon](../examples/geojson-polygon) · [Clusters](../examples/cluster) · [Heatmap](../examples/heatmap-layer) · [Add an icon](../examples/add-an-icon)
+
+## Going further
+
+- [Animation and real-time data](./animation): sources and paints that change on every frame.
+- [Custom layers and Three.js](./custom-layers): a layer that draws with your own WebGL.
+- [deck.gl](./deck-gl): deck.gl's layers in the same stack as the map's.
