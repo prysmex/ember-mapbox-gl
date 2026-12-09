@@ -28,6 +28,8 @@ The demos run on **MapLibre GL JS** with [OpenFreeMap](https://openfreemap.org)'
 
 The last two are not upstream ports: they show the arguments added in 4.1.
 
+For bigger maps (Three.js, deck.gl, a globe, flyovers, story maps, live data, drawing tools), see the [Showcase](../showcase/).
+
 ## Parity with the upstream examples
 
 | Upstream example | Ember example | Status | Differences |

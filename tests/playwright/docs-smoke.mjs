@@ -99,7 +99,9 @@ for (const path of pages) {
     const demo = page.locator('.ember-demo').nth(i);
     await demo.scrollIntoViewIfNeeded();
     try {
-      await demo.locator('[data-map-state="idle"], [data-map-state="error"], .ember-demo__error').first().waitFor({ timeout: 30_000 });
+      // 60 s: the showcase's terrain demos load many tiles, and SwiftShader renders on the CPU
+      // (the terrain flyover takes about 35 s here).
+      await demo.locator('[data-map-state="idle"], [data-map-state="error"], .ember-demo__error').first().waitFor({ timeout: 60_000 });
       const state = await demo.evaluate((el) => {
         const map = el.querySelector('[data-map-state]');
         return {

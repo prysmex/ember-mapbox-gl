@@ -15,6 +15,9 @@ hero:
       text: Get started
       link: /guide/getting-started
     - theme: alt
+      text: Showcase
+      link: /showcase/
+    - theme: alt
       text: Examples
       link: /examples/
     - theme: alt
@@ -47,6 +50,17 @@ import { MaplibreGl } from '@prysmex-engineering/ember-mapbox-gl/maplibre';
   </MaplibreGl>
 </template>
 ```
+
+## Showcase
+
+Three.js and deck.gl inside the map, a spinning globe, a cinematic flyover over 3D terrain, a story map, live flights: each one a single Ember component. [See all 8](./showcase/).
+
+<div class="examples-grid">
+  <a class="examples-card" href="./showcase/threejs-drones"><img src="/showcase/threejs-drones.webp" alt="Three.js drones flying over Manhattan's 3D buildings" loading="lazy"><strong>Three.js drone fleet</strong><span>A Three.js scene as a layer, with raycast picking.</span></a>
+  <a class="examples-card" href="./showcase/deckgl-hexagons"><img src="/showcase/deckgl-hexagons.webp" alt="Earthquakes aggregated into 3D hexagon columns" loading="lazy"><strong>deck.gl hexagons</strong><span>GPU aggregation, interleaved with the map.</span></a>
+  <a class="examples-card" href="./showcase/terrain-flyover"><img src="/showcase/terrain-flyover.webp" alt="A camera following a route through the Alps in 3D" loading="lazy"><strong>Terrain flyover</strong><span>A cinematic camera over the Alps.</span></a>
+  <a class="examples-card" href="./showcase/live-flights"><img src="/showcase/live-flights.webp" alt="Planes on great-circle routes over a globe" loading="lazy"><strong>Live flights</strong><span>70 planes at 60 fps, on a globe.</span></a>
+</div>
 
 ## Examples
 

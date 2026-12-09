@@ -43,3 +43,7 @@ A popup's block gets `popup.on` for the popup's own events (`open`, `close`):
 ## `load`
 
 The block renders after the map's `load` event. Use `@mapLoaded` on the map component instead of listening to `load`.
+
+## Listeners that come and go
+
+`map.on` inside `{{#if}}` listens only while the condition holds. [Drawing and editing](./drawing) uses this for drag listeners that exist only during a drag.
