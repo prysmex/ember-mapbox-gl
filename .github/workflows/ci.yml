@@ -91,7 +91,6 @@ jobs:
     name: Docs build and smoke
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
