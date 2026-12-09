@@ -3,14 +3,15 @@ import type { Plugin } from 'vite';
 import { ember, extensions } from '@embroider/vite';
 import { babel } from '@rollup/plugin-babel';
 
-// GitHub Pages serves the site from /ember-mapbox-gl/; local dev and preview use /.
+// The site is served from / (Vercel, local dev and preview). DOCS_BASE serves it from a sub-path,
+// e.g. /ember-mapbox-gl/ on GitHub Pages.
 const base = process.env.DOCS_BASE ?? '/';
 
 /**
- * Absolute URL of the deployed site, for social cards (og:image must be absolute). Set
- * DOCS_SITE_URL when deploying anywhere else than GitHub Pages (e.g. a Vercel URL).
+ * Absolute URL of the deployed site, for social cards (og:image must be absolute). Published to
+ * Vercel with `pnpm docs:deploy`; set DOCS_SITE_URL to build it for another address.
  */
-const siteUrl = process.env.DOCS_SITE_URL ?? 'https://prysmex.github.io/ember-mapbox-gl/';
+const siteUrl = process.env.DOCS_SITE_URL ?? 'https://ember-mapbox-gl.vercel.app/';
 
 const title = 'ember-mapbox-gl';
 const description =

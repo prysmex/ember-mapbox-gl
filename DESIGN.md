@@ -198,7 +198,7 @@ missing title or description, an empty dist, or a demo whose map never reaches `
 | M0 | Audit, this document | done |
 | M1 | MapLibre support behind the frozen API (`/maplibre`, `@mapLib`), tests on both libraries, contract tests | done (mapbox half pending a token) |
 | M2 | VitePress site: guides, API reference, 13 live examples, home, og card | done |
-| M3 | Smoke check, screenshots, CI (lint, types, publint, try matrix, docs), Pages deploy, publish workflow, RELEASE.md | done; needs the maintainer's one-time setup |
+| M3 | Smoke check, screenshots, CI (lint, types, publint, try matrix, docs), docs deployed by hand to Vercel (`pnpm docs:deploy`), publish workflow, RELEASE.md | done; needs the maintainer's one-time setup |
 | M4 | Release 4.1.0 (minor: new entry and argument) after checking Prysmex | maintainer |
 | M5 | Proposals below, as a major | to decide |
 

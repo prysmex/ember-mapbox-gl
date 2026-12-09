@@ -43,6 +43,8 @@ tiles: no token, and no Mapbox requests.
 
 - `pnpm docs:dev` – builds the addon, then serves the docs with hot reload
 - `pnpm docs:build` – builds the addon and the static site into `docs/.vitepress/dist`
+- `pnpm docs:deploy` – builds the site and publishes it to https://ember-mapbox-gl.vercel.app (maintainers; see
+  RELEASE.md)
 - `pnpm docs:smoke` – loads every page of the build in headless Chromium and fails on console
   errors, failed requests, broken images, a missing title or description, or a demo whose map never
   loads. Set `PLAYWRIGHT_CHROMIUM_PATH` to use a system Chromium, or run

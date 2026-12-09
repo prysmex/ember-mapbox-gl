@@ -13,7 +13,7 @@
 
 Ember components for [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js/) and [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/): sources, layers, images, markers, popups, controls and events declared in your templates, and a camera and style that follow your state.
 
-**Docs, guides and live examples: https://prysmex.github.io/ember-mapbox-gl/**
+**Docs, guides and live examples: https://ember-mapbox-gl.vercel.app/**
 
 ## Installation
 
@@ -115,7 +115,7 @@ const clicked = (event) => console.log(event.lngLat);
 ```
 
 `<MapboxGl>` and `<MaplibreGl>` take the same arguments and yield the same components; see
-[Mapbox or MapLibre](https://prysmex.github.io/ember-mapbox-gl/guide/mapbox-or-maplibre).
+[Mapbox or MapLibre](https://ember-mapbox-gl.vercel.app/guide/mapbox-or-maplibre).
 
 ## Compatibility
 

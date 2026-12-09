@@ -10,7 +10,7 @@
     "maplibre-gl",
     "map"
   ],
-  "homepage": "https://prysmex.github.io/ember-mapbox-gl/",
+  "homepage": "https://ember-mapbox-gl.vercel.app/",
   "repository": "https://github.com/prysmex/ember-mapbox-gl",
   "license": "MIT",
   "author": "Gustavo Rodriguez <gustavo.rodriguez@prysmex.com>",
@@ -52,6 +52,7 @@
     "build": "rollup --config",
     "docs:dev": "pnpm build && pnpm --filter docs dev",
     "docs:build": "pnpm build && pnpm --filter docs build",
+    "docs:deploy": "sh scripts/deploy-docs.sh",
     "docs:preview": "pnpm --filter docs preview",
     "docs:smoke": "pnpm --filter docs-smoke smoke",
     "format": "prettier . --cache --write",

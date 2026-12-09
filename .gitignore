@@ -22,3 +22,6 @@ node_modules/
 # VitePress
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+
+# Vercel project link (pnpm docs:deploy)
+.vercel/

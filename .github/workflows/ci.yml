@@ -92,7 +92,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      DOCS_BASE: /ember-mapbox-gl/
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

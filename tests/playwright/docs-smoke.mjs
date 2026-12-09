@@ -5,8 +5,8 @@
 // - a demo that shows an error, or whose map never reaches its first `idle` event.
 // The docs build alone can't catch a demo that crashes at runtime.
 //
-//   pnpm docs:build                       (DOCS_BASE=/ember-mapbox-gl/ for the Pages base)
-//   pnpm docs:smoke [base=/ember-mapbox-gl/]
+//   pnpm docs:build                       (DOCS_BASE=/sub-path/ to serve it under a sub-path)
+//   pnpm docs:smoke [base=/sub-path/]
 //
 // PLAYWRIGHT_CHROMIUM_PATH=/usr/bin/chromium uses an installed Chromium instead of Playwright's.
 // WebGL in headless Chromium comes from SwiftShader, hence the flags below.
